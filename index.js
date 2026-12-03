@@ -14,7 +14,7 @@ const {
 
 (async () => {
     try {
-        await database.sync();
+        await database.connection.asPromise();
         console.log('conexão com o banco de dados estabelecidas com sucesso.');
 
         // criando a interface do readline
@@ -77,7 +77,7 @@ const {
         ProcessingInstruction.exit(0);
 
     }catch (erro) {
-        console.error('Erro ao conectar ao banco de dados ou executar o meu :', error);
+        console.error('Erro ao conectar ao banco de dados ou executar o menu:', erro);
     }
 })();
 

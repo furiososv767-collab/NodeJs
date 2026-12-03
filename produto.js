@@ -1,22 +1,20 @@
-const Sequelize = require('sequelize');
 const database = require('./db');
 
-const Produto = database.define('produto',{
-    id: {
-        type: Sequelize.INTEGER,
-        autoIncrement: true,
-        allowNull: false,
-        primaryKey: true
-    },
+const produtoSchema = new database.Schema({
     nome: {
-        type: Sequelize.STRING,
-        allowNull: false 
+        type: String,
+        required: true
     },
     preco: {
-        type: Sequelize.DOUBLE
+        type: Number
     },
-    descricao: Sequelize.STRING
-})
+    descricao: String
+}, {
+    collection: 'produtos',
+    toJSON: { virtuals: true }
+});
+
+const Produto = database.model('Produto', produtoSchema);
 
 
 async function createProduto(nome, preco, descricao) {
@@ -26,7 +24,7 @@ async function createProduto(nome, preco, descricao) {
             preco: preco,
             descricao: descricao
         });
-        console.log('Novo produto criado:', novoProduto.toJSON());
+        console.log('Novo produto criado:', produto.toJSON());
     } catch (error) {
         console.error('Erro ao criar produto:', error);
     }
@@ -34,7 +32,7 @@ async function createProduto(nome, preco, descricao) {
 
 async function consultarProduto() {
     try {
-        const produtos = await Produto.findAll();
+        const produtos = await Produto.find();
         console.log('Produtos encontrados:', produtos.map(produto => produto.toJSON()));
     } catch (error) {
         console.error('Erro ao consultar produtos:', error);
@@ -42,15 +40,19 @@ async function consultarProduto() {
 }
 async function consultarCodProdutos(id) {
     try {
-        const produtos = await Produto.findByPk(id);
-        console.log('Produtos encontrado:', produtos.toJSON());
+        const produto = await Produto.findById(id);
+        if (produto) {
+            console.log('Produto encontrado:', produto.toJSON());
+        } else {
+            console.log('Produto não encontrado.');
+        }
     } catch (error) {
         console.error('Erro ao consultar produtos:', error);
     }
 }
 async function atualizarProduto(id, Nome, Preco, Descricao) {   
     try {
-        const produto = await Produto.findByPk(id);
+        const produto = await Produto.findById(id);
         if (produto) {
             produto.nome = Nome;
             produto.preco = Preco;
@@ -67,9 +69,9 @@ async function atualizarProduto(id, Nome, Preco, Descricao) {
 
 async function deletarProduto(id) {
     try {
-        const produto = await Produto.findByPk(id);
+        const produto = await Produto.findById(id);
         if (produto) {
-            await produto.destroy();
+            await produto.deleteOne();
             console.log('Produto deletado com sucesso.');
         } else {
             console.log('Produto não encontrado.');
@@ -83,6 +85,7 @@ module.exports = {
     Produto,
     createProduto,
     consultarProduto,
+    consultarProdutos: consultarProduto,
     consultarCodProdutos,
     atualizarProduto,
     deletarProduto

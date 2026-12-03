@@ -1,8 +1,6 @@
+const mongoose = require('mongoose');
 
-const Sequelize = require('sequelize');
-const sequelize = new Sequelize({
-    dialect: 'sqlite',
-    storage: './database.sqlite'
- })
+mongoose.connect('mongodb://127.0.0.1:27017/db.js')
+  .catch((erro) => console.error('Erro ao conectar ao MongoDB:', erro));
 
- module.exports = sequelize;
+module.exports = mongoose;
